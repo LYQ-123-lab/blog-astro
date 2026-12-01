@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL;
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts', ({ data }) => {
+    return import.meta.env.PROD ? data.draft !== true : true;
+  });
+
+  // 收集所有标签
+  const tags = new Set<string>();
+  for (const post of allPosts) {
+    for (const tag of post.data.tags) {
+      tags.add(tag);
+    }
+  }
+
+  return Array.from(tags).map((tag) => ({
+    params: { tag },
+    props: { tag },
+  }));
+}
+
+interface Props {
+  tag: string;
+}
+
+const { tag } = Astro.props;
+
+// 获取该标签下的所有文章
+const allPosts = await getCollection('posts', ({ data }) => {
+  return import.meta.env.PROD ? data.draft !== true : true;
+});
+const posts = allPosts
+  .filter((post) => post.data.tags.includes(tag))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title={`标签：${tag} - 我的博客`}>
+  <div class="tags-page tag-posts">
+    <h2>标签：<span class="tag-name">#{tag}</span></h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">共 {posts.length} 篇文章</p>
+
+    <div class="post-list">
+      {posts.map((post) => (
+        <a href={`${base}posts/${post.slug}/`} class="post-card">
+          <h3 class="post-card-title">{post.data.title}</h3>
+          <p class="post-card-desc">{post.data.description}</p>
+          <div class="post-card-meta">
+            <span class="post-card-date">
+              {post.data.pubDate.toLocaleDateString('zh-CN', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div style="margin-top: 2rem;">
+      <a href={`${base}tags/`} style="color: var(--accent-color); text-decoration: none;">
+        ← 返回所有标签
+      </a>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const base = import.meta.env.BASE_URL;
+
+// 获取所有非草稿文章
+const allPosts = await getCollection('posts', ({ data }) => {
+  return import.meta.env.PROD ? data.draft !== true : true;
+});
+
+// 统计每个标签的文章数
+const tagCount = new Map<string, number>();
+for (const post of allPosts) {
+  for (const tag of post.data.tags) {
+    tagCount.set(tag, (tagCount.get(tag) || 0) + 1);
+  }
+}
+
+// 按文章数倒序排列标签
+const sortedTags = Array.from(tagCount.entries()).sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout title="标签 - 我的博客">
+  <div class="tags-page">
+    <h1>所有标签</h1>
+
+    {sortedTags.length === 0 ? (
+      <p style="color: var(--text-secondary);">还没有标签哦～</p>
+    ) : (
+      <div class="tags-cloud">
+        {sortedTags.map(([tag, count]) => (
+          <a href={`${base}tags/${tag}/`} class="tag-cloud-item">
+            #{tag}
+            <span class="count">{count}</span>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>
