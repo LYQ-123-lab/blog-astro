@@ -1,10 +1,8 @@
 name: Deploy to GitHub Pages
 
 on:
-  # 推送到 main 分支时自动部署
   push:
     branches: [main]
-  # 允许手动触发
   workflow_dispatch:
 
 permissions:

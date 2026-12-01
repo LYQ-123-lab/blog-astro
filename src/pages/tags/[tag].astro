@@ -2,69 +2,60 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
-const base = import.meta.env.BASE_URL;
+const _base = import.meta.env.BASE_URL;
+const base = _base.endsWith('/') ? _base : _base + '/';
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('posts', ({ data }) => {
     return import.meta.env.PROD ? data.draft !== true : true;
   });
-
-  // 收集所有标签
   const tags = new Set<string>();
   for (const post of allPosts) {
-    for (const tag of post.data.tags) {
-      tags.add(tag);
-    }
+    for (const tag of post.data.tags) tags.add(tag);
   }
-
   return Array.from(tags).map((tag) => ({
     params: { tag },
     props: { tag },
   }));
 }
 
-interface Props {
-  tag: string;
-}
-
+interface Props { tag: string; }
 const { tag } = Astro.props;
 
-// 获取该标签下的所有文章
 const allPosts = await getCollection('posts', ({ data }) => {
   return import.meta.env.PROD ? data.draft !== true : true;
 });
 const posts = allPosts
-  .filter((post) => post.data.tags.includes(tag))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  .filter((p) => p.data.tags.includes(tag))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title={`标签：${tag} - 我的博客`}>
-  <div class="tags-page tag-posts">
-    <h2>标签：<span class="tag-name">#{tag}</span></h2>
-    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">共 {posts.length} 篇文章</p>
+<BaseLayout title={`${tag} - 光影手记`}>
+  <div class="tags-page">
+    <h2 class="tag-detail-title">类型：<span class="tag-name">#{tag}</span></h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">共 {posts.length} 部</p>
 
-    <div class="post-list">
+    <div class="movie-grid">
       {posts.map((post) => (
-        <a href={`${base}posts/${post.slug}/`} class="post-card">
-          <h3 class="post-card-title">{post.data.title}</h3>
-          <p class="post-card-desc">{post.data.description}</p>
-          <div class="post-card-meta">
-            <span class="post-card-date">
-              {post.data.pubDate.toLocaleDateString('zh-CN', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </span>
+        <a href={`${base}posts/${post.slug}/`} class="movie-card">
+          <div class="poster-wrapper">
+            <img src={post.data.cover.src} alt={post.data.movieName} loading="lazy" width={post.data.cover.width} height={post.data.cover.height} />
+            <div class="rating-badge">{post.data.rating.toFixed(1)}</div>
+          </div>
+          <div class="movie-info">
+            <h3 class="movie-title">{post.data.movieName}</h3>
+            <div class="movie-meta">
+              <span>{post.data.year}</span>
+              <span>★ {post.data.rating}</span>
+            </div>
+            {post.data.description && <p class="movie-desc">{post.data.description}</p>}
           </div>
         </a>
       ))}
     </div>
 
-    <div style="margin-top: 2rem;">
-      <a href={`${base}tags/`} style="color: var(--accent-color); text-decoration: none;">
-        ← 返回所有标签
-      </a>
+    <div style="margin-top: 2.5rem;">
+      <a href={`${base}tags/`} class="back-link">← 返回全部类型</a>
     </div>
   </div>
 </BaseLayout>

@@ -2,48 +2,55 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 
-const base = import.meta.env.BASE_URL;
+const _base = import.meta.env.BASE_URL;
+const base = _base.endsWith('/') ? _base : _base + '/';
 
-// 获取所有非草稿文章
 const allPosts = await getCollection('posts', ({ data }) => {
   return import.meta.env.PROD ? data.draft !== true : true;
 });
-const posts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-// 按年份分组
+// 按观影年份分组
 const postsByYear = new Map<string, typeof posts>();
 for (const post of posts) {
-  const year = post.data.pubDate.getFullYear().toString();
-  if (!postsByYear.has(year)) {
-    postsByYear.set(year, []);
-  }
+  const year = post.data.date.getFullYear().toString();
+  if (!postsByYear.has(year)) postsByYear.set(year, []);
   postsByYear.get(year)!.push(post);
 }
-
 const years = Array.from(postsByYear.keys()).sort((a, b) => Number(b) - Number(a));
 ---
 
-<BaseLayout title="归档 - 我的博客">
+<BaseLayout title="影片归档 - 光影手记">
   <div class="archive-page">
-    <h1>文章归档</h1>
-    <p style="color: var(--text-secondary); margin-bottom: 2rem;">共 {posts.length} 篇文章</p>
+    <h1>影片归档</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">共 {posts.length} 部电影</p>
 
-    {years.map((year) => (
-      <section class="archive-year">
-        <h2>{year}</h2>
-        <ul class="archive-list">
-          {postsByYear.get(year)!.map((post) => (
-            <li class="archive-item">
-              <span class="archive-date">
-                {post.data.pubDate.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })}
-              </span>
-              <a href={`${base}posts/${post.slug}/`} class="archive-title">
-                {post.data.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+    <div class="timeline">
+      {years.map((year) => (
+        <section class="archive-year-group">
+          <h2 class="archive-year-label">{year}</h2>
+          <ul class="archive-list" style="list-style: none;">
+            {postsByYear.get(year)!.map((post) => (
+              <li class="archive-item">
+                <span class="archive-date">
+                  {post.data.date.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })}
+                </span>
+                <span class="archive-rating">★{post.data.rating}</span>
+                <a href={`${base}posts/${post.slug}/`} class="archive-title">
+                  《{post.data.movieName}》
+                </a>
+                {post.data.tags.length > 0 && (
+                  <div class="archive-tags">
+                    {post.data.tags.slice(0, 2).map((tag) => (
+                      <span class="movie-tag">{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   </div>
 </BaseLayout>

@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="关于 - 光影手记">
+  <div class="about-page">
+    <h1>关于本站</h1>
+
+    <p>
+      你好，欢迎来到 <strong>光影手记</strong>。
+    </p>
+
+    <blockquote>
+      观影记录，保存每一场遇见的电影。
+    </blockquote>
+
+    <p>
+      这里是我的私人观影记录本。每看完一部电影，我都会在这里写下自己的感受——
+      可能是一段触动的台词，可能是某个惊艳的镜头，也可能只是一句简单的"好看"。
+    </p>
+
+    <h2 style="margin-top: 2rem; font-size: 1.25rem; color: var(--accent-gold);">关于评分</h2>
+    <p>
+      评分完全是个人主观感受，满分 10 分：
+    </p>
+    <ul>
+      <li><strong>9-10 分</strong>：神作，强烈推荐</li>
+      <li><strong>7-8 分</strong>：优秀，值得一看</li>
+      <li><strong>5-6 分</strong>：一般，可看可不看</li>
+      <li><strong>5 分以下</strong>：不太推荐</li>
+    </ul>
+
+    <h2 style="margin-top: 2rem; font-size: 1.25rem; color: var(--accent-gold);">技术说明</h2>
+    <p>
+      本站基于 <a href="https://astro.build/" target="_blank" rel="noopener">Astro</a> 构建，
+      使用 GitHub Pages 部署。所有影评原文均以 Markdown 格式保存在 GitHub 仓库中。
+    </p>
+
+    <p style="margin-top: 2rem; color: var(--text-muted); font-style: italic;">
+      愿我们都能在电影里找到属于自己的光。
+    </p>
+  </div>
+</BaseLayout>

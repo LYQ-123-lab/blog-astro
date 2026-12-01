@@ -1,51 +1,69 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { SITE_DESCRIPTION } from '../consts';
 
-const base = import.meta.env.BASE_URL;
+const _base = import.meta.env.BASE_URL;
+const base = _base.endsWith('/') ? _base : _base + '/';
 
-// 获取所有非草稿文章，按日期倒序
 const allPosts = await getCollection('posts', ({ data }) => {
   return import.meta.env.PROD ? data.draft !== true : true;
 });
-const posts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = allPosts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
 
-<BaseLayout title="我的博客 - 新媒体交互设计课程作业">
+<BaseLayout title="光影手记 - 观影记录">
   <section class="hero">
-    <h1>欢迎来到我的博客</h1>
-    <p>记录学习与思考 · 新媒体交互设计课程作业</p>
-  </section>
-
-  <section class="posts-section">
-    <h2>最新文章</h2>
-    <div class="post-list">
-      {posts.length === 0 ? (
-        <p style="color: var(--text-secondary);">还没有文章哦～</p>
-      ) : (
-        posts.map((post) => (
-          <a href={`${base}posts/${post.slug}/`} class="post-card">
-            <h3 class="post-card-title">{post.data.title}</h3>
-            <p class="post-card-desc">{post.data.description}</p>
-            <div class="post-card-meta">
-              <span class="post-card-date">
-                {post.data.pubDate.toLocaleDateString('zh-CN', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </span>
-              {post.data.tags.length > 0 && (
-                <div class="post-card-tags">
-                  {post.data.tags.slice(0, 3).map((tag) => (
-                    <span class="post-card-tag">#{tag}</span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </a>
-        ))
-      )}
+    <div class="hero-avatar">
+      🎬
+    </div>
+    <h1>光影手记</h1>
+    <p>{SITE_DESCRIPTION}</p>
+    <div class="film-strip-decor">
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
+      <span class="film-perf"></span>
     </div>
   </section>
+
+  <h2 class="section-title">最近观影</h2>
+
+  <div class="movie-grid">
+    {posts.length === 0 ? (
+      <p style="color: var(--text-secondary); grid-column: 1/-1; text-align: center; padding: 3rem 0;">
+        还没有记录，开始你的第一场电影吧～
+      </p>
+    ) : (
+      posts.map((post) => (
+        <a href={`${base}posts/${post.slug}/`} class="movie-card">
+          <div class="poster-wrapper">
+            <img src={post.data.cover.src} alt={post.data.movieName} loading="lazy" />
+            <div class="rating-badge">{post.data.rating.toFixed(1)}</div>
+          </div>
+          <div class="movie-info">
+            <h3 class="movie-title">{post.data.movieName}</h3>
+            <div class="movie-meta">
+              <span>{post.data.year}</span>
+              <span>★ {post.data.rating}</span>
+            </div>
+            {post.data.description && <p class="movie-desc">{post.data.description}</p>}
+            {post.data.tags.length > 0 && (
+              <div class="movie-tags">
+                {post.data.tags.slice(0, 3).map((tag) => (
+                  <span class="movie-tag">{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </a>
+      ))
+    )}
+  </div>
 </BaseLayout>

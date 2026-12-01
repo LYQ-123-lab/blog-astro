@@ -1,5 +1,5 @@
 {
-  "name": "blog-astro",
+  "name": "movie-blog",
   "type": "module",
   "version": "1.0.0",
   "scripts": {
@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "new-post": "node scripts/new-post.mjs"
+    "new": "node scripts/new-movie.mjs"
   },
   "dependencies": {
     "astro": "^4.16.0"
